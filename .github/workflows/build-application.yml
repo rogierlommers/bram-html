@@ -99,43 +99,13 @@ jobs:
           context: .
           file: ./Dockerfile
           push: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
-          tags: rogierlommers/bram-html:latest
+          # 1.0.<run number>: a semver tag that only goes up, so tools like What's Up Docker can see new releases.
+          tags: |
+            rogierlommers/bram-html:1.0.${{ github.run_number }}
+            rogierlommers/bram-html:latest
+          labels: |
+            org.opencontainers.image.title=bram-html
+            org.opencontainers.image.version=1.0.${{ github.run_number }}
+            org.opencontainers.image.revision=${{ github.sha }}
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
 
-  pull-and-run-latest:
-    name: "Pull latest image and run"
-    runs-on: ubuntu-latest
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: build-docker-image
-
-    steps:
-
-      # More info: https://github.com/tailscale/github-action
-      - name: Tailscale
-        uses: tailscale/github-action@v4
-        with:
-          oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
-          oauth-secret: ${{ secrets.TS_OAUTH_SECRET }}
-          tags: tag:ci
-
-      - name: Configure SSH
-        run: |
-          mkdir -p ~/.ssh/
-          echo "$SSH_PRIVATE_KEY" > ~/.ssh/ssh.key
-          chmod 600 ~/.ssh/ssh.key
-          cat >>~/.ssh/config <<END
-          Host services
-            HostName $(tailscale ip -4 services)
-            User $SSH_USER
-            IdentityFile ~/.ssh/ssh.key
-            StrictHostKeyChecking no
-            Port 22
-          END
-        env:
-          SSH_USER: ${{ secrets.SSH_USER }}
-          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
-
-      - name: Run docker-compose commands
-        run: ssh services 'cd /srv/local && docker compose kill bram-html && docker system prune --all --force && docker compose up bram-html -d'
-
-      - name: Run tailscale logout
-        run: sudo tailscale logout

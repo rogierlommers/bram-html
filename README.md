@@ -72,17 +72,9 @@ For production, pass `BASE_URL` and SMTP settings with `--env-file` or your cont
 
 ## GitHub Actions
 
-`.github/workflows/build-application.yml` builds and tests the Go backend, publishes coverage artifacts, builds the Docker image for pull requests, and pushes `rogierlommers/bram-html` on `main`. Main-branch builds deploy the immutable commit tag to the `bram-html` service in `/srv/local`.
+`.github/workflows/build-application.yml` builds and tests the Go backend, publishes coverage artifacts, and builds the Docker image for pull requests. On `main` it pushes `rogierlommers/bram-html:1.0.<run number>` and `rogierlommers/bram-html:latest` to Docker Hub. The `1.0.<run number>` tag only goes up. The pipeline does not deploy anything itself: What's Up Docker on the server sees each new `1.0.x` tag and rolls it out.
 
 Configure these repository-level Actions secrets for publishing the image:
 
 - `DOCKERHUB_USERNAME`
 - `DOCKERHUB_TOKEN`
-
-Create a protected GitHub Environment named `production` and configure these deployment secrets on it:
-
-- `TS_OAUTH_CLIENT_ID`
-- `TS_OAUTH_SECRET`
-- `SSH_USER`
-- `SSH_PRIVATE_KEY`
-- `SSH_KNOWN_HOSTS` — a pinned entry using the `services` host alias, such as `services ssh-ed25519 AAAA...`
