@@ -6,7 +6,7 @@ RUN go mod download
 COPY backend/ ./
 RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/bram-html .
 
-FROM alpine:3.22
+FROM alpine:3.25
 
 RUN addgroup -S -g 10001 bram-html && adduser -S -u 10001 -G bram-html bram-html \
     && mkdir -p /app/data \
